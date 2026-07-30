@@ -1,170 +1,80 @@
 # Ciliverse Charts Repository
 
-这是Ciliverse的Helm Charts仓库，包含了用于Kubernetes部署的各种应用chart。
+Ciliverse Helm Charts 仓库。站点：https://charts.cillian.website
 
-## 🚀 快速开始
+当前 **cilikube** Chart：**1.0.0**（app `v1.0.0`，默认镜像 `ghcr.io/ciliverse/cilikube{,-web}:v1.0.0`）。
 
-### 添加仓库并安装Charts
+## 快速开始
 
 ```bash
-# 添加Ciliverse Charts仓库
 helm repo add ciliverse https://charts.cillian.website
-
-# 更新Helm仓库
 helm repo update
-
-# 搜索可用的Charts
 helm search repo ciliverse
 
-# 安装cilikube
-helm install cilikube ciliverse/cilikube --namespace cilikube --create-namespace
+# release 模式必须设置强密钥（JWT ≥16；encryptionKey 恰好 32 字符）
+helm install cilikube ciliverse/cilikube \
+  --namespace cilikube --create-namespace \
+  --set secrets.jwtSecret="$(openssl rand -hex 32)" \
+  --set secrets.encryptionKey="$(openssl rand -hex 16)"
 
-# 安装monitor-operator
-helm install monitor-operator ciliverse/monitor-operator --namespace monitoring --create-namespace
+helm install monitor-operator ciliverse/monitor-operator \
+  --namespace monitoring --create-namespace
 ```
 
-## 📦 可用的Charts
+## 可用 Charts
 
-- **cilikube** - Cilikube前后端应用部署
-- **monitor-operator** - Kubernetes监控栈管理
+| Chart | 最新版本 | 说明 |
+|-------|----------|------|
+| **cilikube** | 1.0.0 | 多集群控制台 + AI + Fleet（源码来自 [cilikube](https://github.com/ciliverse/cilikube)） |
+| **monitor-operator** | 0.1.0 | 监控栈 Operator |
 
-## 🛠️ 开发者指南
+## 与 cilikube 同步
 
-### 自动化工具
-
-本仓库提供了多种自动化工具来简化chart管理：
-
-#### 1. 自动更新脚本
+Chart **源码真相源**：`cilikube/deployments/helm/cilikube`。本仓库只做发布镜像。
 
 ```bash
-# 自动打包所有charts并更新仓库索引
-./auto-update-charts.sh
+# 同机已有 cilikube 克隆时：
+./sync-cilikube-chart.sh
+
+# 或指定路径：
+./sync-cilikube-chart.sh /path/to/cilikube
 ```
 
-#### 2. Makefile命令
+流程：
 
-```bash
-# 查看所有可用命令
-make help
+1. 在 cilikube 仓库改 Chart / 升版本号  
+2. 运行 `./sync-cilikube-chart.sh`（rsync → `helm package` → 更新 `index.yaml`）  
+3. 更新 `ciliverse/charts/index.html` 的 banner / 资产列表（如有需要）  
+4. 提交本仓库，并将 `ciliverse/charts/` 发布到 `charts.cillian.website`
 
-# 自动更新所有内容
-make update
-
-# 只打包charts
-make package
-
-# 测试charts语法
-make test
-
-# 清理生成的文件
-make clean
-
-# 本地预览服务器
-make serve
-```
-
-#### 3. Git Hooks自动化
-
-安装Git hooks实现真正的自动化：
-
-```bash
-# 安装Git hooks
-./install-git-hooks.sh
-```
-
-安装后，当你修改`Chart.yaml`文件并提交时，会自动：
-- 打包所有charts
-- 更新仓库索引
-- 更新HTML页面
-- 将更新的文件添加到提交中
-
-### 添加新的Chart
-
-1. **手动创建**：
-   ```bash
-   helm create ciliverse/your-chart-name
-   ```
-
-2. **使用Makefile**：
-   ```bash
-   make new-chart
-   ```
-
-3. **编辑Chart.yaml**：
-   修改chart的基本信息，包括版本、描述等
-
-4. **自动更新**：
-   ```bash
-   make update
-   # 或者
-   ./auto-update-charts.sh
-   ```
-
-### 目录结构
+## 目录结构
 
 ```
 .
 ├── ciliverse/
-│   ├── charts/                 # 生成的chart包和仓库文件
-│   │   ├── *.tgz              # chart包文件
-│   │   ├── index.yaml         # 仓库索引
-│   │   └── index.html         # 仓库主页
-│   ├── cilikube/              # cilikube chart源码
-│   └── monitor-operator/      # monitor-operator chart源码
-├── auto-update-charts.sh      # 自动更新脚本
-├── update-charts.sh          # 完整更新脚本
-├── install-git-hooks.sh      # Git hooks安装脚本
-├── Makefile                  # Make命令
-└── README.md                 # 本文件
+│   ├── charts/                 # 对外托管：*.tgz + index.yaml + index.html
+│   ├── cilikube/               # cilikube chart 镜像源码
+│   └── monitor-operator/       # monitor-operator chart 源码
+├── sync-cilikube-chart.sh      # 从 cilikube 同步并打包
+└── README.md
 ```
 
-## 🔧 工作流程
-
-### 开发新Chart
-
-1. 创建新的chart目录
-2. 编辑Chart.yaml和templates
-3. 运行`make test`测试语法
-4. 运行`make update`更新仓库
-5. 提交代码（如果安装了Git hooks会自动更新）
-
-### 更新现有Chart
-
-1. 修改chart源码
-2. 更新Chart.yaml中的版本号
-3. 运行`make update`或直接提交（如果有Git hooks）
-
-### 部署到生产环境
+## 部署到站点
 
 ```bash
-# 方法1: 使用rsync
-rsync -av ciliverse/charts/ user@server:/var/www/charts/
-
-# 方法2: 使用git部署
-git add ciliverse/charts/
-git commit -m "Update charts"
-git push
-
-# 方法3: 自定义部署脚本
-make deploy  # 需要先配置Makefile中的deploy命令
+# 示例：rsync 到静态站点根目录
+rsync -av --delete ciliverse/charts/ user@server:/var/www/charts/
 ```
 
-## 🌐 访问仓库
+或 push 本仓库后由现有 CI/主机拉取。
 
-- **仓库地址**: https://charts.cillian.website
-- **仓库主页**: https://charts.cillian.website/index.html
+## 链接
 
-## 📝 注意事项
+- 站点：https://charts.cillian.website  
+- 索引：https://charts.cillian.website/index.yaml  
+- CiliKube：https://github.com/ciliverse/cilikube  
+- Demo：https://cilikube.cillian.website  
 
-1. 每次修改chart后记得更新版本号
-2. 使用`make test`确保chart语法正确
-3. 提交前运行`make update`确保仓库是最新的
-4. 生产环境部署后记得测试chart安装
+## 许可证
 
-## 🤝 贡献
-
-欢迎提交PR来改进charts或添加新的charts！
-
-## 📄 许可证
-
-本项目采用MIT许可证。
+MIT
