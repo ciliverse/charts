@@ -2,6 +2,23 @@ apiVersion: v1
 entries:
   cilikube:
   - apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-26T11:05:32.16353991+08:00"
+    description: CiliKube Kubernetes multi-cluster management platform
+    digest: 5cd93d589fa8ef2aba9b7dfd6af17be749bceb1dde28e1611a7c4f4f26589ca7
+    keywords:
+    - kubernetes
+    - dashboard
+    - multi-cluster
+    maintainers:
+    - name: CiliKube
+      url: https://github.com/ciliverse/cilikube
+    name: cilikube
+    type: application
+    urls:
+    - https://charts.cillian.website/cilikube-1.8.0.tgz
+    version: 1.8.0
+  - apiVersion: v2
     appVersion: 1.0.0
     created: "2026-07-30T11:39:14.017184995Z"
     description: CiliKube Kubernetes multi-cluster management platform
@@ -70,4 +87,4 @@ entries:
     urls:
     - https://charts.cillian.website/monitor-operator-0.1.0.tgz
     version: 0.1.0
-generated: "2026-07-30T11:39:14.014338248Z"
+generated: "2026-12-26T11:05:32.161373942+08:00"

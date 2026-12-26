@@ -487,13 +487,13 @@
 <body>
     <div class="banner" id="banner">
         <p class="en active">
-            🔔 Latest: <strong>CiliKube Helm Chart 1.0.0</strong> — AI navigator + console source of truth.
-            Release: <a href="https://github.com/ciliverse/cilikube/releases/tag/v1.0.0">v1.0.0</a>
+            <strong>CiliKube Helm Chart 1.8.0</strong> brings OIDC, project budgets and PostgreSQL replicas.
+            Release: <a href="https://github.com/ciliverse/cilikube/releases/tag/v1.8.0">v1.8.0</a>
             · Demo: <a href="https://cilikube.cillian.website">cilikube.cillian.website</a>
         </p>
         <p class="zh">
-            🔔 最新：<strong>CiliKube Helm Chart 1.0.0</strong> — AI 是领航员，控制台仍是真相源。
-            发布：<a href="https://github.com/ciliverse/cilikube/releases/tag/v1.0.0">v1.0.0</a>
+            <strong>CiliKube Helm Chart 1.8.0</strong> 新增 OIDC、项目配额和 PostgreSQL 多副本。
+            发布：<a href="https://github.com/ciliverse/cilikube/releases/tag/v1.8.0">v1.8.0</a>
             · 演示：<a href="https://cilikube.cillian.website">cilikube.cillian.website</a>
         </p>
         <button class="close-btn" onclick="closeBanner()">×</button>
@@ -511,14 +511,14 @@
             <div class="en active">
                 <h2>System Access: Ciliverse Charts</h2>
                 <p>
-                    Official Helm repository for Ciliverse apps. <strong>cilikube 1.0.0</strong> ships the multi-cluster
-                    console (React + Go), AI read-only investigator, fleet view, and monitoring hooks.
-                    Images default to <code>ghcr.io/ciliverse/cilikube</code> / <code>cilikube-web</code> tag <code>v1.0.0</code>.
+                    Official Helm repository for Ciliverse apps. <strong>cilikube 1.8.0</strong> ships the multi-cluster
+                    console with read-only AI investigations, alert history, project quotas and volume recovery drills.
+                    Images default to <code>ghcr.io/ciliverse/cilikube</code> / <code>cilikube-web</code> tag <code>v1.8.0</code>.
                 </p>
                 <h3>📌 Project Links</h3>
                 <ul>
                     <li>Source (API + Web + Desktop): <a href="https://github.com/ciliverse/cilikube">github.com/ciliverse/cilikube</a></li>
-                    <li>Release v1.0.0: <a href="https://github.com/ciliverse/cilikube/releases/tag/v1.0.0">releases/tag/v1.0.0</a></li>
+                    <li>Release v1.8.0: <a href="https://github.com/ciliverse/cilikube/releases/tag/v1.8.0">releases/tag/v1.8.0</a></li>
                     <li>Public demo: <a href="https://cilikube.cillian.website">cilikube.cillian.website</a></li>
                     <li>Charts repo: <a href="https://github.com/ciliverse/charts">github.com/ciliverse/charts</a></li>
                     <li>Index: <a href="/index.yaml">index.yaml</a></li>
@@ -527,13 +527,13 @@
             <div class="zh">
                 <h2>系统访问：希里安 Charts</h2>
                 <p>
-                    Ciliverse 官方 Helm 仓库。<strong>cilikube 1.0.0</strong> 提供多集群控制台（React + Go）、只读 AI 调查、Fleet 舰队与监控对接。
-                    默认镜像：<code>ghcr.io/ciliverse/cilikube</code> / <code>cilikube-web</code>，标签 <code>v1.0.0</code>。
+                    Ciliverse 官方 Helm 仓库。<strong>cilikube 1.8.0</strong> 提供多集群管理、只读 AI 调查、告警历史、项目配额和卷恢复演练。
+                    默认镜像：<code>ghcr.io/ciliverse/cilikube</code> / <code>cilikube-web</code>，标签 <code>v1.8.0</code>。
                 </p>
                 <h3>📌 项目地址</h3>
                 <ul>
                     <li>源码（API + Web + Desktop）：<a href="https://github.com/ciliverse/cilikube">github.com/ciliverse/cilikube</a></li>
-                    <li>Release v1.0.0：<a href="https://github.com/ciliverse/cilikube/releases/tag/v1.0.0">releases/tag/v1.0.0</a></li>
+                    <li>Release v1.8.0：<a href="https://github.com/ciliverse/cilikube/releases/tag/v1.8.0">releases/tag/v1.8.0</a></li>
                     <li>公网演示：<a href="https://cilikube.cillian.website">cilikube.cillian.website</a></li>
                     <li>Charts 仓库：<a href="https://github.com/ciliverse/charts">github.com/ciliverse/charts</a></li>
                     <li>索引：<a href="/index.yaml">index.yaml</a></li>
@@ -545,19 +545,17 @@
             <div class="en active">
                 <h2>Execute: Install Charts</h2>
                 <p>
-                    Add the repo, then install. <strong>Release mode refuses placeholder secrets</strong> —
-                    set a strong JWT (≥16 chars) and a 32-character <code>encryptionKey</code>.
+                    Review the <a href="https://github.com/ciliverse/cilikube/blob/v1.8.0/deployments/helm/README.md">installation guide</a> and prepare a private values file. Keep the original keys on upgrades. SQLite supports one instance. Use shared PostgreSQL for multiple replicas.
                 </p>
                 <pre><code># Add / refresh repo
 helm repo add ciliverse https://charts.cillian.website
 helm repo update
 helm search repo ciliverse
 
-# Install CiliKube 1.0 (replace secrets!)
-helm install cilikube ciliverse/cilikube \
+# Install CiliKube with your private values file
+helm upgrade --install cilikube ciliverse/cilikube --version 1.8.0 \
   --namespace cilikube --create-namespace \
-  --set secrets.jwtSecret="$(openssl rand -hex 32)" \
-  --set secrets.encryptionKey="$(openssl rand -hex 16)"
+  -f "$HOME/.cilikube-values.yaml" --wait
 
 # Optional: Monitor Operator
 helm install monitor-operator ciliverse/monitor-operator \
@@ -567,18 +565,17 @@ helm install monitor-operator ciliverse/monitor-operator \
             <div class="zh">
                 <h2>执行：安装 Charts</h2>
                 <p>
-                    添加仓库后安装。<strong>release 模式会拒绝占位密钥</strong>——请设置强 JWT（≥16）以及恰好 32 字符的 <code>encryptionKey</code>。
+                    先按<a href="https://github.com/ciliverse/cilikube/blob/v1.8.0/deployments/helm/README.md">安装指南</a>创建私有 values 文件。升级时沿用原密钥。SQLite 只支持单实例，多副本请使用共享 PostgreSQL。
                 </p>
                 <pre><code># 添加 / 更新仓库
 helm repo add ciliverse https://charts.cillian.website
 helm repo update
 helm search repo ciliverse
 
-# 安装 CiliKube 1.0（务必替换密钥）
-helm install cilikube ciliverse/cilikube \
+# 使用私有配置安装 CiliKube
+helm upgrade --install cilikube ciliverse/cilikube --version 1.8.0 \
   --namespace cilikube --create-namespace \
-  --set secrets.jwtSecret="$(openssl rand -hex 32)" \
-  --set secrets.encryptionKey="$(openssl rand -hex 16)"
+  -f "$HOME/.cilikube-values.yaml" --wait
 
 # 可选：Monitor Operator
 helm install monitor-operator ciliverse/monitor-operator \
@@ -594,12 +591,15 @@ helm install monitor-operator ciliverse/monitor-operator \
                 <p>Latest packages in this repository:</p>
                 <ul>
                     <li>
-                        <a href="/cilikube-1.0.0.tgz"><strong>cilikube-1.0.0.tgz</strong></a>
-                        (Chart 1.0.0 / app v1.0.0) — Multi-cluster console, AI investigator, fleet &amp; monitoring
+                        <a href="/cilikube-1.8.0.tgz"><strong>cilikube-1.8.0.tgz</strong></a>
+                        (Chart 1.8.0 / app v1.8.0) — Multi-cluster console for Linux amd64 and arm64
+                    </li>
+                    <li>
+                        <a href="/cilikube-1.0.0.tgz">cilikube-1.0.0.tgz</a>
                     </li>
                     <li>
                         <a href="/cilikube-0.8.0.tgz">cilikube-0.8.0.tgz</a>
-                        (Chart 0.8.0) — previous line
+                        (Chart 0.8.0) — archive
                     </li>
                     <li>
                         <a href="/cilikube-0.1.0.tgz">cilikube-0.1.0.tgz</a>
@@ -616,12 +616,15 @@ helm install monitor-operator ciliverse/monitor-operator \
                 <p>本仓库当前包：</p>
                 <ul>
                     <li>
-                        <a href="/cilikube-1.0.0.tgz"><strong>cilikube-1.0.0.tgz</strong></a>
-                        （Chart 1.0.0 / app v1.0.0）— 多集群控制台、AI 调查、Fleet 与监控
+                        <a href="/cilikube-1.8.0.tgz"><strong>cilikube-1.8.0.tgz</strong></a>
+                        （Chart 1.8.0 / app v1.8.0）— 多集群控制台，支持 Linux amd64 和 arm64
+                    </li>
+                    <li>
+                        <a href="/cilikube-1.0.0.tgz">cilikube-1.0.0.tgz</a>
                     </li>
                     <li>
                         <a href="/cilikube-0.8.0.tgz">cilikube-0.8.0.tgz</a>
-                        （Chart 0.8.0）— 上一版
+                        （Chart 0.8.0）— 旧版
                     </li>
                     <li>
                         <a href="/cilikube-0.1.0.tgz">cilikube-0.1.0.tgz</a>
@@ -687,11 +690,11 @@ helm install monitor-operator ciliverse/monitor-operator \
         const header = document.getElementById('header');
         function closeBanner() {
             banner.classList.add('hidden');
-            localStorage.setItem(window._chartsBannerKey || 'bannerDismissed-v1.0.0', 'true');
+            localStorage.setItem(window._chartsBannerKey || 'bannerDismissed-v1.8.0', 'true');
             header.classList.remove('with-banner');
         }
-        // New release banner key so returning visitors see 1.0.0 notice once.
-        const bannerKey = 'bannerDismissed-v1.0.0';
+        // New release banner key so returning visitors see 1.8.0 notice once.
+        const bannerKey = 'bannerDismissed-v1.8.0';
         if (localStorage.getItem(bannerKey) === 'true') {
             banner.classList.add('hidden');
             header.classList.remove('with-banner');

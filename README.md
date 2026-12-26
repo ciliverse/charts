@@ -2,7 +2,7 @@
 
 Ciliverse Helm Charts 仓库。站点：https://charts.cillian.website
 
-当前 **cilikube** Chart：**1.0.0**（app `v1.0.0`，默认镜像 `ghcr.io/ciliverse/cilikube{,-web}:v1.0.0`）。
+当前 **cilikube** Chart：**1.8.0**（app `v1.8.0`，默认镜像 `ghcr.io/ciliverse/cilikube{,-web}:v1.8.0`）。
 
 ## 快速开始
 
@@ -11,12 +11,25 @@ helm repo add ciliverse https://charts.cillian.website
 helm repo update
 helm search repo ciliverse
 
-# release 模式必须设置强密钥（JWT ≥16；encryptionKey 恰好 32 字符）
-helm install cilikube ciliverse/cilikube \
-  --namespace cilikube --create-namespace \
-  --set secrets.jwtSecret="$(openssl rand -hex 32)" \
-  --set secrets.encryptionKey="$(openssl rand -hex 16)"
+# 仅首次安装生成密钥，后续升级沿用原文件。
+umask 077
+values="$HOME/.cilikube-values.yaml"
+test -e "$values" || cat > "$values" <<EOF
+secrets:
+  jwtSecret: "$(openssl rand -hex 32)"
+  encryptionKey: "$(openssl rand -hex 16)"
+EOF
 
+helm upgrade --install cilikube ciliverse/cilikube --version 1.8.0 \
+  --namespace cilikube --create-namespace -f "$values" --wait
+kubectl -n cilikube port-forward svc/cilikube-frontend 8888:80
+```
+
+打开 <http://127.0.0.1:8888>。首次安装后请立即修改管理员密码。升级前备份原数据库、上传文件、配置和密钥。默认使用单实例 SQLite。启用 PostgreSQL 多副本前请阅读 [部署与权限说明](https://github.com/ciliverse/cilikube/blob/v1.8.0/deployments/helm/README.md)。
+
+以下监控组件按需单独安装。
+
+```bash
 helm install monitor-operator ciliverse/monitor-operator \
   --namespace monitoring --create-namespace
 ```
@@ -25,7 +38,7 @@ helm install monitor-operator ciliverse/monitor-operator \
 
 | Chart | 最新版本 | 说明 |
 |-------|----------|------|
-| **cilikube** | 1.0.0 | 多集群控制台 + AI + Fleet（源码来自 [cilikube](https://github.com/ciliverse/cilikube)） |
+| **cilikube** | 1.8.0 | 多集群控制台、OIDC、项目配额与恢复演练（源码来自 [cilikube](https://github.com/ciliverse/cilikube)） |
 | **monitor-operator** | 0.1.0 | 监控栈 Operator |
 
 ## 与 cilikube 同步
